@@ -1,0 +1,418 @@
+{
+  "tuning": {
+    "answerable": [
+      {
+        "type": "exact",
+        "question": "What does ERR-4012 mean?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "gripper motor has overheated"
+      },
+      {
+        "type": "exact",
+        "question": "How do I fix ERR-4021?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "atlas calibrate --gripper"
+      },
+      {
+        "type": "exact",
+        "question": "ERR-7100",
+        "source": "atlas-robot-manual.md",
+        "evidence": "emergency stop circuit is open"
+      },
+      {
+        "type": "exact",
+        "question": "What is part number LR-GF-221?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "LR-GF-221"
+      },
+      {
+        "type": "exact",
+        "question": "How quickly must we respond to a SEV2?",
+        "source": "incident-runbook.md",
+        "evidence": "15 minutes"
+      },
+      {
+        "type": "exact",
+        "question": "What does fleetctl rollback do?",
+        "source": "incident-runbook.md",
+        "evidence": "fleetctl rollback --to previous"
+      },
+      {
+        "type": "exact",
+        "question": "How long does sim-suite-full take?",
+        "source": "engineering-guide.md",
+        "evidence": "about 3 hours"
+      },
+      {
+        "type": "exact",
+        "question": "Where is LR-Lube 5 used?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "Lubricate the arm joints"
+      },
+      {
+        "type": "exact",
+        "question": "What is Ledgerly for?",
+        "source": "expense-policy.md",
+        "evidence": "Submit expenses in the Ledgerly portal"
+      },
+      {
+        "type": "exact",
+        "question": "Who answers extension 4400?",
+        "source": "security-policy.md",
+        "evidence": "security hotline on extension 4400"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How much vacation do I get?",
+        "source": "employee-handbook.md",
+        "evidence": "25 days of paid annual leave"
+      },
+      {
+        "type": "paraphrase",
+        "question": "I'm having a baby, how much time off is there?",
+        "source": "employee-handbook.md",
+        "evidence": "16 weeks of fully paid leave"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Can I spend a month working from Spain?",
+        "source": "employee-handbook.md",
+        "evidence": "30 calendar days per year"
+      },
+      {
+        "type": "paraphrase",
+        "question": "When do I need a doctor's note?",
+        "source": "employee-handbook.md",
+        "evidence": "medical certificate is required"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Will the company pay for a training course?",
+        "source": "employee-handbook.md",
+        "evidence": "1,500 EUR per year for courses"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How much warning must I give if I quit?",
+        "source": "employee-handbook.md",
+        "evidence": "notice period is one month"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Can I fly business to Tokyo?",
+        "source": "expense-policy.md",
+        "evidence": "Business class is never reimbursed"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How much do I get back for using my own vehicle?",
+        "source": "expense-policy.md",
+        "evidence": "0.38 EUR per kilometre"
+      },
+      {
+        "type": "paraphrase",
+        "question": "My phone was taken on the train, what now?",
+        "source": "security-policy.md",
+        "evidence": "within 1 hour of noticing"
+      },
+      {
+        "type": "paraphrase",
+        "question": "I clicked a dodgy link and typed my login details",
+        "source": "security-policy.md",
+        "evidence": "change it immediately"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Can I paste customer information into a chatbot?",
+        "source": "security-policy.md",
+        "evidence": "must not be pasted into any external AI tool"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How heavy a box can the robot pick up?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "up to 35 kg"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How long until the robot runs out of power?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "about 11 hours"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Who gets called if nobody picks up the pager?",
+        "source": "incident-runbook.md",
+        "evidence": "secondary on-call is paged"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How do we undo a bad deployment?",
+        "source": "incident-runbook.md",
+        "evidence": "Roll back first"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Which days do we ship to production?",
+        "source": "engineering-guide.md",
+        "evidence": "Tuesdays and Thursdays"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How many people have to sign off on a pull request?",
+        "source": "engineering-guide.md",
+        "evidence": "one approving review"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Can I bring my puppy to work?",
+        "source": "new-starter-guide.txt",
+        "evidence": "dogs are welcome on Wednesdays"
+      },
+      {
+        "type": "paraphrase",
+        "question": "What ID should I take on day one?",
+        "source": "new-starter-guide.txt",
+        "evidence": "passport or national identity card"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How long do we store sensor data from the robots?",
+        "source": "security-policy.md",
+        "evidence": "kept for 18 months"
+      }
+    ],
+    "unanswerable": [
+      "What is the company's stock price?",
+      "Who won the 2022 World Cup?",
+      "How do I bake sourdough bread?",
+      "What does ERR-9999 mean?",
+      "What is the CEO's salary?",
+      "Does the company offer a pension plan?",
+      "What is the wifi password for guests?",
+      "How much does an Atlas-7 cost?",
+      "Is there a gym in the Berlin office?",
+      "What programming language is the fleet service written in?"
+    ]
+  },
+  "held_out": {
+    "answerable": [
+      {
+        "type": "exact",
+        "question": "What should I do about ERR-5003?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "Clean the lens with a dry microfibre cloth"
+      },
+      {
+        "type": "exact",
+        "question": "SEV3 response time",
+        "source": "incident-runbook.md",
+        "evidence": "4 hours"
+      },
+      {
+        "type": "exact",
+        "question": "How do I use /incident declare?",
+        "source": "incident-runbook.md",
+        "evidence": "Run `/incident declare` in the operations channel"
+      },
+      {
+        "type": "exact",
+        "question": "What is extension 4357?",
+        "source": "new-starter-guide.txt",
+        "evidence": "call extension 4357"
+      },
+      {
+        "type": "exact",
+        "question": "What is phish@lumora.example for?",
+        "source": "security-policy.md",
+        "evidence": "Forward suspicious emails to phish@lumora.example"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Can I take unused holiday into January?",
+        "source": "employee-handbook.md",
+        "evidence": "Up to 5 unused days can be carried"
+      },
+      {
+        "type": "paraphrase",
+        "question": "What time do I have to be online?",
+        "source": "employee-handbook.md",
+        "evidence": "Core hours are 10:00 to 15:00"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Is there a cap on what I can spend on a hotel in London?",
+        "source": "expense-policy.md",
+        "evidence": "220 EUR per night in London"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Do I need to keep the bill for a small purchase?",
+        "source": "expense-policy.md",
+        "evidence": "receipt is required for every purchase above 25 EUR"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Who signs off on a 5,000 euro expense?",
+        "source": "expense-policy.md",
+        "evidence": "Directors approve claims up to 10,000 EUR"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How strong does my login need to be?",
+        "source": "security-policy.md",
+        "evidence": "at least 14 characters"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How often should the robot's wheels be checked?",
+        "source": "atlas-robot-manual.md",
+        "evidence": "Inspect the wheels every 250 operating hours"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How often should clients hear from us during an outage?",
+        "source": "incident-runbook.md",
+        "evidence": "update it every 30 minutes"
+      },
+      {
+        "type": "paraphrase",
+        "question": "Do I get extra money for being on call?",
+        "source": "engineering-guide.md",
+        "evidence": "allowance of 400 EUR"
+      },
+      {
+        "type": "paraphrase",
+        "question": "How long is the trial period for new employees?",
+        "source": "new-starter-guide.txt",
+        "evidence": "probation period is six months"
+      }
+    ],
+    "unanswerable": [
+      "What is the weather in Berlin today?",
+      "How do I reset my Netflix password?",
+      "Who founded Lumora Robotics?",
+      "What does ERR-1234 mean?",
+      "Is dental care covered by the health insurance?",
+      "How many employees work in Lyon?",
+      "What is the capital of Australia?",
+      "When is the summer party?",
+      "How loud is the Atlas-7 in decibels?",
+      "Can I get a company car?"
+    ]
+  },
+  "verification": [
+    {
+      "valid": true,
+      "claim": "Employees get 25 days of paid leave a year.",
+      "quote": "Full-time employees receive 25 days of paid annual leave each year"
+    },
+    {
+      "valid": true,
+      "claim": "New parents can take sixteen weeks off with full pay.",
+      "quote": "All new parents receive 16 weeks of fully paid leave"
+    },
+    {
+      "valid": true,
+      "claim": "You can work at home three days a week.",
+      "quote": "Employees may work from home up to three days per week."
+    },
+    {
+      "valid": true,
+      "claim": "ERR-4012 means the gripper motor is too hot.",
+      "quote": "The gripper motor has overheated."
+    },
+    {
+      "valid": true,
+      "claim": "Business class flights are not covered.",
+      "quote": "Business class is never reimbursed."
+    },
+    {
+      "valid": true,
+      "claim": "Report a missing laptop within 1 hour.",
+      "quote": "Report a lost or stolen laptop or phone to security@lumora.example within 1 hour of noticing."
+    },
+    {
+      "valid": true,
+      "claim": "Two reviewers are needed for safety code.",
+      "quote": "Changes to motion control or safety code need two"
+    },
+    {
+      "valid": true,
+      "claim": "Dogs can come to the office on Wednesdays and Fridays.",
+      "quote": "well-behaved dogs are welcome on Wednesdays and Fridays"
+    },
+    {
+      "valid": false,
+      "kind": "fabricated quote",
+      "claim": "Employees get unlimited leave.",
+      "quote": "Employees may take unlimited paid leave each year"
+    },
+    {
+      "valid": false,
+      "kind": "fabricated quote",
+      "claim": "Business class is allowed on long flights.",
+      "quote": "Business class is allowed on flights longer than 10 hours"
+    },
+    {
+      "valid": false,
+      "kind": "edited quote",
+      "claim": "New parents get 26 weeks.",
+      "quote": "All new parents receive 26 weeks of fully paid leave"
+    },
+    {
+      "valid": false,
+      "kind": "partial number",
+      "claim": "Employees get 5 days of paid annual leave.",
+      "quote": "5 days of paid annual leave each year"
+    },
+    {
+      "valid": false,
+      "kind": "wrong number",
+      "claim": "Employees get 30 days of paid leave.",
+      "quote": "Full-time employees receive 25 days of paid annual leave each year"
+    },
+    {
+      "valid": false,
+      "kind": "wrong number",
+      "claim": "The robot can lift 50 kg.",
+      "quote": "The Atlas-7 lifts loads of up to 35 kg"
+    },
+    {
+      "valid": false,
+      "kind": "wrong number",
+      "claim": "Expenses must be submitted within ninety days.",
+      "quote": "Submit expenses in the Ledgerly portal within 30 days of the purchase."
+    },
+    {
+      "valid": false,
+      "kind": "unrelated quote",
+      "claim": "The company pays for gym memberships.",
+      "quote": "Clean the lens with a dry microfibre cloth."
+    },
+    {
+      "valid": false,
+      "kind": "unrelated quote",
+      "claim": "Releases are frozen during the summer.",
+      "quote": "Alcohol is reimbursed only at client dinners."
+    },
+    {
+      "valid": false,
+      "kind": "unrelated quote",
+      "claim": "Managers receive a company car.",
+      "quote": "Security audit logs are kept for 7 years."
+    },
+    {
+      "valid": false,
+      "kind": "contradiction",
+      "claim": "Business class is always reimbursed.",
+      "quote": "Business class is never reimbursed."
+    },
+    {
+      "valid": false,
+      "kind": "contradiction",
+      "claim": "You can clean the lidar lens with alcohol.",
+      "quote": "Never use alcohol, because it damages the coating."
+    }
+  ]
+}
