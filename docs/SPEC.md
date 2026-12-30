@@ -73,6 +73,17 @@ Fusion runs in the application, not the database, so a response can report the r
 ### 4.4 Reranking: precise, but only on a shortlist
 The first stage encodes question and passage separately: fast, but approximate. A cross-encoder reads them together: accurate, but too slow for a whole corpus. So the first stage retrieves 20 from each index, and the cross-encoder orders the merged shortlist and keeps 5.
 
+The model was chosen by measurement on the 30 tuning questions:
+
+| Reranker | Right passage first | In top 5 | MRR |
+|---|---|---|---|
+| ms-marco-MiniLM-L-6-v2 (first choice) | 87% | 93% | 0.901 |
+| **ms-marco-MiniLM-L-12-v2** | **90%** | **97%** | **0.925** |
+| jina-reranker-v1-turbo-en | 60% | 100% | 0.744 |
+| bge-reranker-v2-m3 (int8) | 90% | 97% | 0.933 |
+
+The last one is marginally better but took more than five times as long per question as L-12 on a laptop CPU.
+
 ### 4.5 Citations: verify quotes, not footnote numbers
 The model returns structured data, not prose: a list of claims, each with a source id and a **verbatim quote**. Code then checks each citation:
 
@@ -86,9 +97,13 @@ Claims that fail are removed and reported separately. If none survive, the syste
 *Known limit:* this proves a quote is real and on topic. It does not prove logical entailment; a claim that negates its own quote can pass. An entailment model is the natural next step.
 
 ### 4.6 Refusal: three gates
-1. Best rerank score is below the threshold: refuse before spending money on the LLM.
+1. Before the LLM is called: the question names a code such as `ERR-9999` that no retrieved passage contains, **or** both the rerank score and the dense score are weak.
 2. The model reports that the sources do not answer the question.
 3. No claim survives verification.
+
+The first design used the rerank score alone. Evaluation showed it wrongly refused 17 of 30 answerable questions, because the reranker scores everyday phrasing very low even when it ranks the right passage first. Requiring both signals to be weak reduced that to 0. Gate 1 is therefore deliberately permissive, and close calls are left to gate 2.
+
+Offline mode has no gate 2, so it refuses less often. Its answers carry a notice saying so.
 
 ### 4.7 No token streaming
 Text cannot be verified before it is complete. Showing unverified text and retracting it would defeat the purpose, so answers arrive whole.
@@ -97,7 +112,7 @@ Text cannot be verified before it is complete. Showing unverified text and retra
 With an API key, an OpenAI model writes the answer. Without one, an extractive mode returns the best matching sentences verbatim. Both produce the same claim structure and pass through the same verifier. A configurable base URL supports any OpenAI-compatible server.
 
 ### 4.9 Small local models
-Embedding (`bge-small-en-v1.5`) and reranking (`ms-marco-MiniLM-L-6-v2`) run on CPU through ONNX. No PyTorch, so the image is smaller, and document text leaves the machine only when an LLM is configured.
+Embedding (`bge-small-en-v1.5`) and reranking (`ms-marco-MiniLM-L-12-v2`) run on CPU through ONNX. No PyTorch, so the image is smaller, and document text leaves the machine only when an LLM is configured.
 
 ## 5. Data model
 
@@ -135,12 +150,16 @@ Errors: `401` bad key, `404` unknown document, `413` too large, `415` unsupporte
 
 Measured on the fictional sample corpus with `python -m eval.run`.
 
-| Metric | Target |
-|---|---|
-| Right passage in top 5 (hybrid + rerank) | ≥ 95% |
-| Mean reciprocal rank vs. either retriever alone | Not lower |
-| Unanswerable questions refused | ≥ 80% |
-| Fabricated quotes and wrong numbers caught | 100% |
+Results are for the held-out questions in offline mode.
+
+| Metric | Target | Result |
+|---|---|---|
+| Right passage in top 5 (hybrid + rerank) | ≥ 95% | 100% (15/15) ✅ |
+| Mean reciprocal rank vs. either retriever alone | Not lower | 0.856 vs. 0.802 and 0.780 ✅ |
+| Unanswerable questions refused | ≥ 80% | 60% (6/10) ❌ |
+| Fabricated quotes and wrong numbers caught | 100% | 7/7 ✅ |
+
+The refusal target is missed offline. With an LLM, gate 2 applies as well, but that has not been measured.
 
 The corpus is small and written for this project. Results show that the parts work together; they do not predict accuracy on other documents.
 
