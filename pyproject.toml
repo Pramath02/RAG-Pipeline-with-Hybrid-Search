@@ -1,0 +1,36 @@
+[project]
+name = "rag-pipeline-hybrid-search"
+version = "1.0.0"
+description = "Question answering over internal docs with hybrid retrieval, reranking and verified citations."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.170.8",
+    "fastembed>=0.10.1",
+    "openai>=3.76.1",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.2",
+    "python-multipart>=0.0.37",
+    "qdrant-client>=1.21.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
