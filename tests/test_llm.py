@@ -6,8 +6,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from app.generation.generator import GenerationError, LLMGenerator
+from app.generation.generator import ExtractiveGenerator, GenerationError, LLMGenerator
 from app.models import Chunk
+from tests.conftest import FakeEncoders
 
 CHUNK = Chunk(id="1", doc_id="d", source="handbook.md", index=0, text="Leave is 25 days.")
 
@@ -69,3 +70,20 @@ def test_provider_error_becomes_a_clear_error(llm):
     reply["status"] = 401
     with pytest.raises(GenerationError):
         generator.generate("How much leave?", [CHUNK])
+
+
+def test_offline_mode_quotes_one_passage_in_reading_order(settings):
+    first = CHUNK.model_copy(
+        update={"text": "Leave needs approval first. Lunch is free today. Annual leave is 25 days."}
+    )
+    other = CHUNK.model_copy(update={"id": "2", "text": "Annual leave forms are green."})
+    generator = ExtractiveGenerator(FakeEncoders(), settings)
+    generator.MARGIN = 1.0
+    draft = generator.generate("annual leave days", [first, other])
+    assert [c.text for c in draft.claims] == ["Annual leave is 25 days."]
+    generator.MARGIN = 2.0
+    draft = generator.generate("annual leave days", [first, other])
+    assert [c.text for c in draft.claims] == [
+        "Leave needs approval first.",
+        "Annual leave is 25 days.",
+    ]

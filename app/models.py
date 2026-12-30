@@ -45,6 +45,7 @@ class RetrievedChunk(BaseModel):
 
     chunk: Chunk
     dense_rank: int | None = None
+    dense_score: float | None = None
     bm25_rank: int | None = None
     fusion_score: float = 0.0
     rerank_score: float | None = None

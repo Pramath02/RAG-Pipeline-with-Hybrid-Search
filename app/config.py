@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # Local models (downloaded once, then run on CPU).
     model_cache: Path = Path(".cache/models")
     embedding_model: str = "BAAI/bge-small-en-v1.5"
-    reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-12-v2"
 
     # Chunking, measured in embedding-model tokens.
     chunk_tokens: int = 300
@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     candidates: int = 20  # taken from each of the two searches
     rrf_k: int = 60
     top_k: int = 5  # passages kept after reranking
-    min_rerank_score: float = 0.0  # below this, the documents do not answer the question
+    # A question is refused early only if BOTH relevance signals are weak. See SPEC section 4.6.
+    min_rerank_score: float = 0.0
+    min_dense_score: float = 0.59
 
     # Citation verification.
     min_quote_words: int = 3

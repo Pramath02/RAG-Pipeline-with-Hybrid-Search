@@ -102,17 +102,21 @@ class ExtractiveGenerator:
             return Draft(answerable=False, claims=[])
 
         scores = self._encoders.rerank(question, [f"{h}\n{s}" for s, (_, h) in sentences.items()])
-        ranked = sorted(zip(scores, sentences, strict=True), reverse=True)
-        best = ranked[0][0]
+        by_score = sorted(zip(scores, sentences, strict=True), reverse=True)
+        best_score, best = by_score[0]
+        source_id = sentences[best][0]
+        # Extra sentences must come from the same passage as the best one, or they are mostly noise.
+        close = [
+            sentence
+            for score, sentence in by_score
+            if sentences[sentence][0] == source_id and score >= best_score - self.MARGIN
+        ][: self.MAX_CLAIMS]
         return Draft(
             answerable=True,
             claims=[
-                Claim(
-                    text=_plain(sentence),
-                    citations=[Citation(source_id=sentences[sentence][0], quote=sentence)],
-                )
-                for score, sentence in ranked[: self.MAX_CLAIMS]
-                if score >= best - self.MARGIN
+                Claim(text=_plain(s), citations=[Citation(source_id=source_id, quote=s)])
+                for s in sentences  # reading order, not score order
+                if s in close
             ],
         )
 
