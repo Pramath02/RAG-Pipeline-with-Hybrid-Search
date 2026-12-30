@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid Search RAG</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f7f7f5, #141517); --card: light-dark(#fff, #1d1f22);
+    --text: light-dark(#1b1c1e, #e9e9e7); --muted: light-dark(#62666d, #9ba0a8);
+    --line: light-dark(#dfe0dd, #33363b); --accent: light-dark(#0b6e5f, #5cc9b5);
+    --warn: light-dark(#8f5200, #f0b35f); --mark: light-dark(#d6f0ea, #1f463f);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+  .page { max-width: 1080px; margin: auto; padding: 32px 20px; display: grid; gap: 32px;
+          grid-template-columns: minmax(0, 1fr) 260px; }
+  header { grid-column: 1 / -1; }
+  h1 { font-size: 24px; margin: 0; } h2 { font-size: 15px; margin: 28px 0 10px; }
+  aside h2 { margin-top: 0; }
+  p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
+  form { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; min-width: 0; }
+  input[type=text], button { font: inherit; color: inherit; padding: 10px 14px; border-radius: 8px;
+          border: 1px solid var(--line); background: var(--card); }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .examples button { font-size: 14px; padding: 5px 11px; }
+  #answer { margin-top: 24px; }
+  .claims { list-style: none; margin: 0; padding: 0; font-size: 18px; }
+  .claims li { margin-bottom: 10px; }
+  .cite { font-size: 13px; padding: 0 7px; margin-left: 6px; border-radius: 6px; color: var(--accent); }
+  .notice { color: var(--warn); font-size: 14px; margin-bottom: 14px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+  summary { cursor: pointer; padding: 10px 14px; overflow-wrap: anywhere; }
+  .body { padding: 0 14px 14px; } .body p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { background: var(--mark); color: inherit; border-radius: 3px; }
+  .ranks { margin-top: 10px !important; font-variant-numeric: tabular-nums; }
+  #docs { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14px; }
+  #docs li { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+             padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #docs button { font-size: 13px; padding: 2px 8px; }
+  #upload { width: 100%; }
+  @media (max-width: 760px) { .page { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Ask the company documents</h1>
+    <p class="muted">Every statement links to a quote that was checked against its source. <span id="mode"></span></p>
+  </header>
+  <main>
+    <form id="ask">
+      <input type="text" id="question" aria-label="Your question" placeholder="Ask a question" minlength="3" maxlength="1000" required autofocus>
+      <button class="primary" id="submit">Ask</button>
+    </form>
+    <div class="examples" id="examples"></div>
+    <section id="answer" aria-live="polite"></section>
+  </main>
+  <aside>
+    <h2>Documents</h2>
+    <ul id="docs"></ul>
+    <input type="file" id="file" accept=".md,.txt,.pdf" multiple hidden>
+    <button id="upload">Upload documents</button>
+    <p class="muted" id="status" role="status" style="margin-top:8px">.md, .txt or .pdf</p>
+  </aside>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+
+// All text goes through textContent, so nothing inside a document can run as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+async function call(path, options = {}) {
+  const key = sessionStorage.getItem("apiKey");
+  const headers = { ...options.headers, ...(key && { "X-API-Key": key }) };
+  const response = await fetch(path, { ...options, headers });
+  if (response.status === 401) {
+    const entered = prompt("This server needs an API key:");
+    if (entered) { sessionStorage.setItem("apiKey", entered); return call(path, options); }
+  }
+  if (response.status === 204) return null;
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${response.status})`);
+  return body;
+}
+
+// Highlight the quote when it matches exactly; otherwise show the passage plain.
+function highlighted(text, quotes) {
+  const node = el("p");
+  let at = 0;
+  const spots = quotes.map((q) => [text.indexOf(q), q.length]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]);
+  for (const [start, length] of spots) {
+    if (start < at) continue;
+    node.append(text.slice(at, start), el("mark", { textContent: text.slice(start, start + length) }));
+    at = start + length;
+  }
+  node.append(text.slice(at));
+  return node;
+}
+
+function sourceCard(result, number, quotes) {
+  const { chunk } = result;
+  const place = [chunk.heading, chunk.page && `page ${chunk.page}`].filter(Boolean).join(", ");
+  const ranks = `Meaning search: ${result.dense_rank ? "#" + result.dense_rank : "not found"}  ·  `
+    + `Keyword search: ${result.bm25_rank ? "#" + result.bm25_rank : "not found"}  ·  After reranking: #${number}`;
+  return el("details", { id: `source-${number}`, open: quotes.length > 0 },
+    el("summary", {}, `[${number}] ${chunk.source}`, el("span", { className: "muted", textContent: place && `  ${place}` })),
+    el("div", { className: "body" }, highlighted(chunk.text, quotes), el("p", { className: "muted ranks", textContent: ranks })));
+}
+
+function render(answer) {
+  const box = $("answer");
+  box.replaceChildren();
+  if (answer.message) box.append(el("p", { className: "notice", textContent: answer.message }));
+  const list = el("ul", { className: "claims" });
+  for (const claim of answer.claims) {
+    const item = el("li", { textContent: claim.text });
+    for (const id of new Set(claim.citations.map((c) => c.source_id))) {
+      const button = el("button", { className: "cite", textContent: id, title: "Show source" });
+      button.setAttribute("aria-label", `Show source ${id}`);
+      button.onclick = () => { const card = $(`source-${id}`); card.open = true; card.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      item.append(button);
+    }
+    list.append(item);
+  }
+  box.append(list);
+  if (answer.rejected.length) {
+    box.append(el("h2", { textContent: "Removed because the evidence did not hold up" }));
+    for (const r of answer.rejected) box.append(el("p", { className: "muted", textContent: `${r.text} (${r.reason})` }));
+  }
+  if (answer.sources.length) box.append(el("h2", { textContent: "Passages found" }));
+  answer.sources.forEach((source, i) => {
+    const quotes = answer.claims.flatMap((c) => c.citations).filter((c) => c.source_id === i + 1).map((c) => c.quote);
+    box.append(sourceCard(source, i + 1, quotes));
+  });
+  const total = Object.values(answer.timings_ms).reduce((a, b) => a + b, 0);
+  box.append(el("p", { className: "muted", textContent: `Answered in ${(total / 1000).toFixed(1)} s` }));
+}
+
+async function ask(question) {
+  $("submit").disabled = true;
+  $("answer").replaceChildren(el("p", { className: "muted", textContent: "Searching the documents…" }));
+  try {
+    render(await call("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) }));
+  } catch (error) {
+    $("answer").replaceChildren(el("p", { className: "notice", textContent: error.message }));
+  } finally { $("submit").disabled = false; }
+}
+
+async function loadDocuments() {
+  try {
+    const documents = await call("/api/documents");
+    $("docs").replaceChildren(...documents.map((d) => {
+      const remove = el("button", { textContent: "Remove" });
+      remove.setAttribute("aria-label", `Remove ${d.source}`);
+      remove.onclick = async () => {
+        if (!confirm(`Remove ${d.source} from the index?`)) return;
+        try { await call(`/api/documents/${d.doc_id}`, { method: "DELETE" }); } catch (e) { $("status").textContent = e.message; }
+        loadDocuments();
+      };
+      return el("li", {}, el("span", { textContent: d.source }), remove);
+    }));
+    if (!documents.length) $("docs").append(el("li", { className: "muted", textContent: "No documents yet. Upload one to begin." }));
+  } catch (error) { $("status").textContent = error.message; }
+}
+
+$("ask").onsubmit = (event) => { event.preventDefault(); ask($("question").value); };
+$("upload").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  $("upload").disabled = true;
+  const problems = [];
+  for (const file of $("file").files) {
+    $("status").textContent = `Indexing ${file.name}…`;
+    const body = new FormData();
+    body.append("file", file);
+    try { await call("/api/documents", { method: "POST", body }); } catch (error) { problems.push(`${file.name}: ${error.message}`); }
+  }
+  $("status").textContent = problems.join(" ") || "Documents are ready.";
+  $("file").value = "";
+  $("upload").disabled = false;
+  loadDocuments();
+};
+for (const text of ["What does ERR-4012 mean?", "How much vacation do I get?", "Can I fly business to Tokyo?"]) {
+  const button = el("button", { textContent: text });
+  button.onclick = () => { $("question").value = text; ask(text); };
+  $("examples").append(button);
+}
+fetch("/api/health").then((r) => r.json()).then((h) => {
+  $("mode").textContent = h.mode === "extractive" ? "Running offline, without a language model." : `Answers written by ${h.mode}.`;
+});
+loadDocuments();
+</script>
+</body>
+</html>
